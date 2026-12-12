@@ -2,6 +2,8 @@ import { llms, loader } from 'fumadocs-core/source';
 import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
 import { docsContentRoute, docsImageRoute, docsRoute } from './shared';
 import { defineDocs } from 'fumadocs-mdx/macro';
+import { applyMdxPreset } from 'fumadocs-mdx/config';
+import { remarkNestIndentedLists } from './remark-nest-indented-lists';
 import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
 import { z } from 'zod';
 import { compareDatesDesc } from './release-notes';
@@ -12,6 +14,9 @@ const docs = defineDocs({
     schema: pageSchema.extend({
       // ISO 8601 with UTC offset, e.g. 2026-09-15T14:30:00-07:00 — orders release notes
       date: z.iso.datetime({ offset: true }).optional(),
+    }),
+    mdxOptions: applyMdxPreset({
+      remarkPlugins: (plugins) => [remarkNestIndentedLists, ...plugins],
     }),
     postprocess: {
       includeProcessedMarkdown: true,
